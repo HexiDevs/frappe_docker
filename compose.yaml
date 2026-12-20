@@ -65,6 +65,8 @@ services:
   frontend:
     <<: *customizable_image
     platform: linux/amd64
+    expose:
+      - "8080"
     command:
       - nginx-entrypoint.sh
     # SIGQUIT = nginx graceful shutdown (SIGTERM drops in-flight requests).
