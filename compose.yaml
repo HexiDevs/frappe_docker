@@ -74,6 +74,14 @@ services:
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,::1}
+    # The Flow agent harness is a bench-local daemon that Frappe starts once and
+    # never restarts, so it dies with the container. Provision + start it on boot.
+    command:
+      - bash
+      - -ec
+      - >
+        bench flow-server setup || true;
+        exec start.sh
 
   frontend:
     <<: *customizable_image
