@@ -46,7 +46,7 @@ services:
         [ -f "sites/$$site/site_config.json" ] || continue;
         bench --site "$$site" install-app offsite_backups || true;
         bench --site "$$site" migrate || true;
-        bench --site "$$site" execute frappe.model.sync.sync_for --kwargs '{"app_name": "offsite_backups", "force": true}' || true;
+        bench --site "$$site" execute frappe.model.sync.sync_for --kwargs "{'app_name': 'offsite_backups', 'force': True}" || true;
         done;
     environment:
       DB_HOST: db
