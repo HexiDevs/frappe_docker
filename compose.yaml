@@ -42,7 +42,12 @@ services:
         bench set-config -g chromium_path /usr/lib/chromium/chromium-headless-shell;
         bench set-config -g webserver_host "$${BACKEND%:*}";
         bench set-config -gp webserver_port "$${BACKEND##*:}";
-        for site in $$(find sites -maxdepth 1 -mindepth 1 -type d ! -name assets -printf '%f\n'); do bench --site "$$site" install-app offsite_backups || true; bench --site "$$site" migrate || true; done;
+        for site in $$(find sites -maxdepth 1 -mindepth 1 -type d ! -name assets -printf '%f\n'); do
+        [ -f "sites/$$site/site_config.json" ] || continue;
+        bench --site "$$site" install-app offsite_backups || true;
+        bench --site "$$site" migrate || true;
+        bench --site "$$site" execute frappe.model.sync.sync_for --kwargs '{"app_name": "offsite_backups", "force": true}' || true;
+        done;
     environment:
       DB_HOST: db
       DB_PORT: "3306"
