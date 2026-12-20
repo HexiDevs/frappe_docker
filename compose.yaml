@@ -46,7 +46,9 @@ services:
         [ -f "sites/$$site/site_config.json" ] || continue;
         bench --site "$$site" install-app offsite_backups || true;
         bench --site "$$site" migrate || true;
-        bench --site "$$site" execute frappe.model.sync.sync_for --kwargs "{'app_name': 'offsite_backups', 'force': True}" || true;
+        bench --site "$$site" execute frappe.db.updatedb --kwargs "{'doctype': 'S3 Backup Settings'}" || true;
+        bench --site "$$site" execute frappe.db.updatedb --kwargs "{'doctype': 'Google Drive'}" || true;
+        bench --site "$$site" execute frappe.db.updatedb --kwargs "{'doctype': 'Dropbox Settings'}" || true;
         done;
     environment:
       DB_HOST: db
