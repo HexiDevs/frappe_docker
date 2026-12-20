@@ -1,9 +1,14 @@
 x-customizable-image: &customizable_image
-  # By default the image used only contains the `frappe` and `erpnext` apps.
-  # See https://github.com/frappe/frappe_docker/blob/main/docs/02-setup/02-build-setup.md#define-custom-apps
-  # about using custom images.
-  image: ${CUSTOM_IMAGE:-frappe/erpnext}:${CUSTOM_TAG:-$ERPNEXT_VERSION}
-  pull_policy: ${PULL_POLICY:-always}
+  # Custom image = frappe + erpnext + offsite_backups (see apps.json at repo root).
+  # Built from images/offsite/Containerfile. Set PULL_POLICY=build (or bump
+  # CUSTOM_TAG) to force a rebuild after apps.json changes.
+  image: ${CUSTOM_IMAGE:-frappe/erpnext-offsite}:${CUSTOM_TAG:-$ERPNEXT_VERSION}
+  build:
+    context: .
+    dockerfile: images/offsite/Containerfile
+    args:
+      FRAPPE_BRANCH: ${FRAPPE_BRANCH:-version-16}
+  pull_policy: ${PULL_POLICY:-missing}
   restart: ${RESTART_POLICY:-unless-stopped}
 
 x-depends-on-configurator: &depends_on_configurator
