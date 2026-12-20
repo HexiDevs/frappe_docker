@@ -37,6 +37,7 @@ services:
         bench set-config -g chromium_path /usr/lib/chromium/chromium-headless-shell;
         bench set-config -g webserver_host "$${BACKEND%:*}";
         bench set-config -gp webserver_port "$${BACKEND##*:}";
+        for site in $$(find sites -maxdepth 1 -mindepth 1 -type d ! -name assets -printf '%f\n'); do bench --site "$$site" install-app offsite_backups || true; done;
     environment:
       DB_HOST: db
       DB_PORT: "3306"
